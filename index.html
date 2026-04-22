@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presente Especial 3D</title>
+    <style>
+        /* RESET E CORES QUENTES */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            /* Degradê quente e chamativo */
+            background: radial-gradient(circle, #ff1f1f, #ff8c00, #ffcc00);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+            perspective: 1000px;
+        }
+
+        /* CONTAINER DA MENSAGEM */
+        .message {
+            position: absolute;
+            color: #fff;
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+            width: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* ANIMAÇÃO DA FRASE */
+        @keyframes floatAndFade {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(-350px) scale(1.2); opacity: 0; }
+        }
+
+        .animate-text {
+            animation: floatAndFade 3s ease-in-out forwards;
+        }
+
+        /* CENA 3D */
+        .scene {
+            width: 200px;
+            height: 200px;
+            cursor: pointer;
+            transition: transform 0.5s;
+        }
+
+        .scene:hover {
+            transform: scale(1.05);
+        }
+
+        /* O CUBO */
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-20deg) rotateY(45deg);
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* FACES DO CUBO */
+        .face {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: #ff4d4d;
+            border: 4px solid #b30000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.2);
+        }
+
+        /* FITA DO PRESENTE */
+        .face::before {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 100%;
+            background: #ffd700; /* Dourado */
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .face::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 40px;
+            background: #ffd700;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* POSICIONAMENTO 3D */
+        .front  { transform: rotateY(0deg) translateZ(100px); }
+        .back   { transform: rotateY(180deg) translateZ(100px); }
+        .right  { transform: rotateY(90deg) translateZ(100px); }
+        .left   { transform: rotateY(-90deg) translateZ(100px); }
+        .top    { transform: rotateX(90deg) translateZ(100px); }
+        .bottom { transform: rotateX(-90deg) translateZ(100px); }
+
+        /* DINÂMICA DE ABERTURA (EXPLOSÃO) */
+        .cube.open .front  { transform: rotateY(0deg) translateZ(400px) rotateX(180deg); opacity: 0; }
+        .cube.open .back   { transform: rotateY(180deg) translateZ(400px) rotateX(180deg); opacity: 0; }
+        .cube.open .right  { transform: rotateY(90deg) translateZ(400px) rotateY(180deg); opacity: 0; }
+        .cube.open .left   { transform: rotateY(-90deg) translateZ(400px) rotateY(180deg); opacity: 0; }
+        .cube.open .top    { transform: rotateX(90deg) translateZ(400px) rotateZ(180deg); opacity: 0; }
+        .cube.open .bottom { transform: rotateX(-90deg) translateZ(400px) rotateZ(180deg); opacity: 0; }
+
+        /* MOBILE ADAPTATION */
+        @media (max-width: 600px) {
+            .scene { width: 150px; height: 150px; }
+            .face { width: 150px; height: 150px; }
+            .front  { transform: rotateY(0deg) translateZ(75px); }
+            .back   { transform: rotateY(180deg) translateZ(75px); }
+            .right  { transform: rotateY(90deg) translateZ(75px); }
+            .left   { transform: rotateY(-90deg) translateZ(75px); }
+            .top    { transform: rotateX(90deg) translateZ(75px); }
+            .bottom { transform: rotateX(-90deg) translateZ(75px); }
+            
+            .message { font-size: 1.2rem; padding: 0 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="message" id="msg">Parabéns você ganhou um presente 💕</div>
+
+    <div class="scene" id="trigger">
+        <div class="cube" id="cube">
+            <div class="face front"></div>
+            <div class="face back"></div>
+            <div class="face right"></div>
+            <div class="face left"></div>
+            <div class="face top"></div>
+            <div class="face bottom"></div>
+        </div>
+    </div>
+
+    <script>
+        const cube = document.getElementById('cube');
+        const msg = document.getElementById('msg');
+        const trigger = document.getElementById('trigger');
+        
+        let canClick = true;
+
+        trigger.addEventListener('click', () => {
+            if (!canClick) return;
+
+            canClick = false;
+
+            // 1. Abre o cubo
+            cube.classList.add('open');
+
+            // 2. Inicia a frase (leve atraso para o cubo começar a abrir)
+            setTimeout(() => {
+                msg.classList.add('animate-text');
+            }, 300);
+
+            // 3. Reinicia tudo após a animação da frase terminar (3 segundos)
+            setTimeout(() => {
+                // Remove animações
+                msg.classList.remove('animate-text');
+                cube.classList.remove('open');
+                
+                // Espera o cubo fechar visualmente antes de permitir novo clique
+                setTimeout(() => {
+                    canClick = true;
+                }, 800);
+
+            }, 3300);
+        });
+
+        // Efeito de rotação leve seguindo o mouse (Opcional - Performance)
+        document.addEventListener('mousemove', (e) => {
+            if(canClick) {
+                const x = (window.innerWidth / 2 - e.pageX) / 20;
+                const y = (window.innerHeight / 2 - e.pageY) / 20;
+                cube.style.transform = `rotateX(${-20 - y}deg) rotateY(${45 - x}deg)`;
+            }
+        });
+    </script>
+</body>
+</html>
